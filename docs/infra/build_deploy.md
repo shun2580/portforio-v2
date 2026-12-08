@@ -57,9 +57,10 @@ npm run build   # executes: next build
 
 | Script | Command |
 |---|---|
+| `dev` | `next dev` |
 | `build` | `next build` |
 | `start` | `next start` |
-| `type-check` | `tsc --noEmit` |
+| `lint` | `eslint` |
 
 `next build` must exit with code 0. The standard output is the `.next/` directory, which is served by `next start` on port 3000. `next start` is the correct serve command for both local CI testing and Vercel production; it reads from `.next/` rather than a portable `out/` directory (see Open Questions OQ-001 for the `output: 'export'` trade-off).
 
