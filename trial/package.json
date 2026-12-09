@@ -1,0 +1,8 @@
+{
+  "name": "trial-probe",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "y18n": "5.0.4"
+  }
+}
