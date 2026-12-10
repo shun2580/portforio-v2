@@ -35,7 +35,7 @@ The contract is the issue the pull request is written for: `intent`, `criteria`,
 - **C2 Criteria.** Check each criterion against the diff. Reject if one is not met. Do not mark a `verify: manual` criterion as met: list it for whoever accepts the change.
 - **C3 Scope.** Every changed path is inside `scope.allow` and outside `scope.deny`. Reject a path outside, and a change the contract does not ask for even inside an allowed path.
 - **C4 Stop conditions.** Reject if a `stop_when` condition was reached and the work went on.
-- **C5 Evidence.** Each criterion, and each kind listed in `evidence`, has its proof in the pull request (test names, command output) for the head commit. Reject if any is missing, stale, or only claimed.
+- **C5 Evidence.** Each criterion, and each kind listed in `evidence`, has its proof in the pull request (test names, command output) for the head commit. Reject if any is missing, stale, or only claimed. A `verify-output` block is rerun by `ci` on the head commit and must match in full: judge whether what it shows satisfies the criterion's `rule`, and whether a `mask:` hides something the `rule` looks at. A criterion with `rerun: false` is not rerun: read what was pasted as before, and reject when the reason given in `rerun_reason` is not sound.
 - **C6 Tests.** Each `verify: test` criterion and each new or fixed behaviour has a test that would fail without the change. Reject if there is none, if it asserts nothing that matters, or if a test was weakened, skipped or deleted to get through.
 
 ### Security (OWASP Top 10, 2025 edition)
@@ -65,7 +65,7 @@ CI checks the dependencies and images for known vulnerabilities. The items below
 
 ### Records and public repository
 
-- **R1 Claims.** Compare what the documentation, the pull request and the output of the program say with what was shown. Reject a claim wider or stronger than its evidence, and a change that reports as checked or safe something that was not checked.
+- **R1 Claims.** Compare what the documentation, the pull request and the output of the program say with what was shown. Reject a claim wider or stronger than its evidence, and a change that reports as checked or safe something that was not checked. The first section of the pull request body is a summary in Japanese for the person who approves and merges (it holds what changes, why, what to watch, and the result of the checks). Compare it with the diff and with the criteria of the contract: reject a summary that overstates (it says more than the diff and the evidence show, or says "does not touch" about production, protection, personal data or cost when the diff does), and one that leaves out something the diff changes or a criterion that is not met.
 - **R2 Public repository.** Look for what a secret scanner misses: absolute paths, user or host names, real credentials or captured values in records and logs, personal data, and code, table names or environment details of a private system. Reject any of these.
 
 ## Rules of this product
