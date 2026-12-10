@@ -9,6 +9,7 @@ npm ci
 npm run dev     # http://localhost:3000
 npm run lint
 npm run build
+npm start       # serve the production build
 ```
 
 ## AI-assisted development
