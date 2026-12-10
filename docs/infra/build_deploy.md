@@ -129,6 +129,10 @@ npx wait-on http://localhost:3000 --timeout 30000
 
 `wait-on` polls `http://localhost:3000` with a 30-second timeout. If the server does not respond within 30 seconds, the CI run fails before any test executes. The shared helper `tests/e2e/helpers/server-health.ts` exposes `waitForServer(url)`, which asserts that the first HTTP response returns `status < 500` before the test suite proceeds.
 
+#### What the CI of this repository runs today
+
+The `ci` check of `.github/workflows/ci.yml` is made of three jobs: `test`, `contract` and `verify`. The `test` job runs `bash scripts/ci/test.sh`, which runs `npm ci; npm run lint; npm run build` in a Node container; `next build` also checks the types, and there are no automated tests. The `contract` job finds the approved contract of a pull request that is written for one, and the `verify` job reruns the commands of that contract on the head commit; a pull request that is not about a contract passes both with a notice when its branch does not start with `ctr-` and its author is the owner of the repository or Dependabot; any other pull request without a contract fails. The sequence above (a separate `tsc --noEmit` step, `npm start` and the E2E tests) is the design of the gate, not what CI runs today.
+
 ### 2.7 Release Quality Gate
 
 A build is release-eligible only when all of the following hold simultaneously:
