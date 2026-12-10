@@ -127,7 +127,11 @@ jobs:
           case "$APPLICABLE" in
             true) ;;
             false)
-              echo "::notice::this pull request has no contract to rerun, so nothing was run"
+              if [ -z "$BASE_SHA" ]; then
+                echo "::notice::this push has no pull request contract to rerun, so nothing was run"
+              else
+                echo "::notice::this pull request has no contract to rerun, so nothing was run"
+              fi
               exit 0
               ;;
             *)
