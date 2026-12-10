@@ -2,7 +2,7 @@
 
 | Required check | What it does | Where it comes from |
 | --- | --- | --- |
-| `ci` | Tests, type check, format check and build of this product | `ci.yml` |
+| `ci` | Tests, type check, format check and build of this product; and that the output pasted for each command of the contract is what the command prints on the head commit | `ci.yml` |
 | `security` | Secrets, static analysis of the code, lock files and dependency advisories, image digests and known vulnerabilities of the images, the workflows themselves | `security.yml`, also run every day and by hand |
 | `ai-review` | Result of the AI review (pass / fail / cannot judge) | A commit status posted by the AI reviewer, not a workflow |
 | `ci-attest` | That the successful `ci` and `security` results of the head commit come from real GitHub Actions runs | A commit status posted by a fixed script of the reviewer's GitHub App, not a workflow |
@@ -87,3 +87,37 @@ The language of a product is not chosen by the template: `dependencies` and `ima
 - A new check is made required only after a test pull request with a deliberate defect has shown that it fails.
 - The scheduled run happens on the default branch only, and GitHub disables it in a public repository after 60 days without activity.
 - The GitHub App used by the agents has the "Workflows" permission (not "Administration"), and only the token for `git push` asks for it, so a branch that changes this directory is pushed like any other contract branch. Its pull request needs the code owner's approval to be merged. The approval keeps the change off the default branch; it does not stop a pushed workflow from running on its branch, which is one more reason to keep no repository secrets.
+
+## What the `ci` job checks about the contract's commands
+
+A criterion of a contract with `verify: command` is proved by the output of a command pasted into the pull request. A pasted output can be wrong or made up, so `ci` runs the command again on the head commit and compares. Two jobs do it, and both are named in the `needs` of `ci`; neither is skipped (the `ci` job fails on a skipped job), a pull request with nothing to check passes them with a notice.
+
+| Job | Permissions | What it does |
+| --- | --- | --- |
+| `contract` | `contents`, `issues` and `pull-requests`, all `read` | Runs `scripts/ci/contract-of-pr.sh`, taken from the **base** commit like the one of `verify` (a pull request cannot make it say "nothing to check"; the first pull request that adds it has none at the base, and a push has no base: both use the one in the checkout): finds the contract from the branch name `ctr-<N>-...` and the one `Closes #N` line of the description, and fails unless the contract issue is open, has the labels `contract` and `approved`, was approved last by the owner of the repository (a user, not a bot or an app), and was not edited after that approval. It runs nothing it reads |
+| `verify` | `contents: read` only, and no token | Checks out the head commit of the pull request, takes `scripts/ci/rerun-verify.sh` from the **base** commit (a pull request cannot weaken its own check; the pull request that first adds the script has none at the base, and uses its own with a notice), and runs it with `--check`. It reads what the `contract` job found: `true` is rerun, `false` passes with a notice, and anything else (an empty value included) fails |
+
+A pull request is not about a contract when its branch does not start with `ctr-`. It passes with a notice only when its author is the owner of the repository or `dependabot[bot]`; any other author fails. A push to main has no pull request and passes with a notice.
+
+What `rerun-verify.sh --check` requires:
+
+- Each criterion with `verify: command` has either `run:` (the commands, as written) or `rerun: false` with a `rerun_reason:` (it cannot be run here, for example it reads the CI run itself or needs a network; nothing is run for it and the reviewer reads what was pasted). A criterion with both, with neither, or with `rerun: true` makes the contract unreadable, and the job fails.
+- Each `run:` criterion has exactly one block in the description, made by the script and pasted as it is. Do not write or edit it by hand:
+
+  ````markdown
+  ```verify-output C1 head=<40 hex> base=<40 hex> exit=0
+  <the output>
+  ```
+  ````
+
+  `head=` is the head commit of the pull request and `base=` the merge base with the base branch. A block for another head, a missing block, a second block, a block of an unknown criterion or of a `rerun: false` criterion all fail.
+- Make the blocks with `bash scripts/ci/rerun-verify.sh --emit --contract <file with the contract> --base-ref <commit of the base branch>` on the commit that will be the head, put them into the description, and only then push: the run reads the description as it is when it starts. Editing only the blocks of a description after the run does not run the check again.
+- The command is run with `bash --noprofile --norc` at the root of the checkout, with standard input `/dev/null` and an empty environment that holds only `PATH`, a scratch `HOME` and `TMPDIR`, `LANG` and `LC_ALL` (`C.UTF-8`), `TZ=UTC`, `NO_COLOR=1`, `TERM=dumb`, `GIT_CONFIG_NOSYSTEM=1`, `BASE` and `HEAD`. `BASE` is the merge base of the base commit and the head, so `git diff "$BASE...$HEAD"` gives the same on every machine. The token and other secrets are not passed.
+- The exit code must be equal, and the output (standard output and error together) must be equal **in full**, after the same normalization of both sides: UTF-8 with CR and CRLF made LF; terminal control sequences removed; the root of the checkout written `<ROOT>` and the scratch directory `<TMP>`; the criterion's `mask:` patterns applied to each line (what they match becomes `<MASK>`); trailing white space and trailing empty lines removed. The check does not pick the lines that matter, because whoever picks could leave a false line outside. Text that changes from run to run (a time, a duration) is hidden only by a `mask:` of the contract, which the owner approves with the contract. A pattern that matches the empty string, any text, or a whole word of letters (`\S+`, `[a-z]+`) is refused.
+- A normalized output of more than 200 lines or 16 KiB fails: write the `run:` so that it prints the lines that matter. Each criterion has `timeout_minutes` (1 to 30, default 10) and the limits of all criteria together must not exceed 50 minutes; a run that exceeds its time fails.
+- On a mismatch it prints the first line that differs, with both versions (200 characters each). Run the same script by hand to see the whole output.
+- The contract and the description are handed from `contract` to `verify` as one output of at most about 100 KB; a longer pair fails in `contract` with that reason.
+- `python3` with PyYAML must be on the runner: the script fails when it is not (the safe direction).
+- The network is not closed on a runner. A command whose output depends on one (an advisory database, a registry that changes) is a `rerun: false` criterion. A criterion that cannot be rerun is not hidden: the AI review reads what was pasted for it.
+
+The `verify` job does not stop a pull request from changing `.github/workflows/` or `scripts/ci/`: both need the code owner's approval (see `CODEOWNERS`), as for the other checks.
