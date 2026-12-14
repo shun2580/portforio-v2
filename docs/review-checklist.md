@@ -72,10 +72,15 @@ CI checks the dependencies and images for known vulnerabilities. The items below
 
 ### What portforio-v2 promises
 
-- **P1 Identity.** The site presents its owner under the handle only. Reject a real name, an employer or client name, or a detail that lets a reader identify an employer or a private system, anywhere in the change (pages, data, documents, images, metadata).
+- **P1 Identity.** The site presents its owner under the handle only. Reject a real name, an employer or client name, or a detail that lets a reader identify an employer or a private system, anywhere in the change (pages, data, documents, images, metadata). What a text about the owner's work may and may not say is set out in P5.
 - **P2 Claims.** A statement about experience, numbers or results changes only when the contract gives the text. Reject an added or stronger claim.
 - **P3 Static site.** No server runtime: reject a route handler, a server action or a setting that needs one.
 - **P4 No new third party.** Reject a new script, tracker, font or request to another host that the contract does not ask for.
+- **P5 Career text.** For text that tells what the owner did at work (pages, data, documents, metadata), read P1 together with this item. It states where the owner has drawn the line; it does not widen anything else.
+  - *Allowed, as results of the owner's own work:* a count (of records, items, sites or users), a ratio or multiple of growth, and a time or the change of a time (before and after), each stated as a result. What was investigated, what was changed and what became better, at the level a résumé uses. A language, a framework or a tool named as something the owner used. These do not by themselves identify an employer or a private system (P1). P2 still holds: a figure changes only when the contract gives the text.
+  - *Rejected, even with a figure next to it:* how a private system is built, set up or connected (its parts, sizes and settings, network paths, how data is stored or searched at the level of a setting); how its protection, failover or recovery works; a product name given together with its setting or its role in that system; the details of a fault or an outage. The `period` of a project entry (year and month) is the form the site already uses and stays allowed.
+  - *The kind of business of the customers* may appear only in the words the contract gives for it, which the owner decided after reading them. Reject one that the contract does not give.
+  - *Names* stay under P1. When it cannot be told on which side a sentence falls, the verdict is "cannot decide": name the sentence.
 
 ### Security in this product
 
