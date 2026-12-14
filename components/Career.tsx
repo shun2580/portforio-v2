@@ -33,7 +33,14 @@ export default function Career(): React.ReactNode {
                       </span>
                     </div>
                     <p className="mb-2 text-sm font-semibold text-accent">{entry.role}</p>
-                    <p className="text-sm leading-relaxed text-muted">{entry.description}</p>
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{entry.description}</p>
+                    {entry.highlights && entry.highlights.length > 0 && (
+                      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted marker:text-accent">
+                        {entry.highlights.map((highlight) => (
+                          <li key={highlight}>{highlight}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
               </FadeInSection>

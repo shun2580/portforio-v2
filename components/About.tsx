@@ -16,8 +16,15 @@ export default function About(): React.ReactNode {
           </div>
 
           <div className="space-y-5 border-l-4 border-accent pl-6">
-            <p className="leading-relaxed text-muted">{aboutData.summary}</p>
-            <p className="leading-relaxed text-muted">{aboutData.jobOverview}</p>
+            <p className="leading-relaxed text-muted">{aboutData.lead}</p>
+            <ul className="space-y-3">
+              {aboutData.strengths.map((strength) => (
+                <li key={strength.title} className="leading-relaxed text-muted">
+                  <span className="font-bold text-fg">{strength.title}</span>
+                  <span className="text-muted">：{strength.text}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </FadeInSection>
