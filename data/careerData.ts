@@ -6,7 +6,7 @@ export const careerData: CareerEntry[] = [
     period: '2023年5月 〜 現在',
     role: 'バックエンドエンジニア',
     description:
-      'PHP / Laravel を主軸に、ふるさと納税ポータルサイトと管理 CMS の開発・保守を担当。入社直後に他社サービスとの OEM 連携機能をほぼ1人でリリースし、その後は ECS＋Laravel へのリアーキテクチャ、Next.js＋Laravel の BFF 構成での新規サイト開発、決済機能の追加や不正検知サービスの導入などを手がける。DevContainer による開発環境の標準化を主導し、GitLab CI の Pint / PHPStan ジョブを作成（全プロジェクトへの展開は上長）。',
+      'PHP / Laravel を主軸に、ふるさと納税ポータルサイトと管理 CMS の開発・保守を担当。入社直後に他社サービスとの OEM 連携機能をほぼ1人でリリースし、その後は ECS＋Laravel へのリアーキテクチャ、Next.js＋Laravel の BFF 構成での新規サイト開発、決済機能の追加や不正検知サービスの導入、二段階認証の実装と AI のセキュリティ診断にもとづく脆弱性対応、運用者が自分で復旧できる連携の仕様設計などを手がける。DevContainer などを提案・導入して開発環境を標準化し、GitLab CI の Pint / PHPStan ジョブを作成（全プロジェクトへの展開は上長）。',
   },
   {
     company: 'ITインフラ企業',
