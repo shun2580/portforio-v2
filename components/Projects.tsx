@@ -1,6 +1,6 @@
 import { projectsData } from '@/data/projectsData';
 import { FiExternalLink } from 'react-icons/fi';
-import type { Project } from '@/data/types';
+import type { Project, ProjectDetail } from '@/data/types';
 import FadeInSection from './FadeInSection';
 import SectionHeading from './SectionHeading';
 
@@ -43,11 +43,26 @@ export default function Projects(): React.ReactNode {
                           <p className="mb-2 text-xs text-muted">{project.period}</p>
                         )}
                         <p className="mb-4 text-sm leading-relaxed text-muted">{project.overview}</p>
-                        <div className="mb-4 flex-1 space-y-2.5 text-sm">
-                          <LabeledSection label="課題" color="red">{project.problem}</LabeledSection>
-                          <LabeledSection label="施策" color="blue">{project.solution}</LabeledSection>
-                          <LabeledSection label="成果" color="green">{project.result}</LabeledSection>
-                        </div>
+                        {project.kind === 'work' ? (
+                          <div className="mb-4 flex-1 space-y-2.5 text-sm">
+                            <LabeledSection label="課題" color="red">{project.problem}</LabeledSection>
+                            <LabeledSection label="やったこと" color="blue">
+                              <ul className="mt-1.5 list-disc space-y-1 pl-5 marker:text-accent">
+                                {project.actions.map((action) => (
+                                  <li key={action}>{action}</li>
+                                ))}
+                              </ul>
+                            </LabeledSection>
+                            <LabeledSection label="成果" color="green">{project.result}</LabeledSection>
+                            <ProjectDetailToggle detail={project.detail} />
+                          </div>
+                        ) : (
+                          <div className="mb-4 flex-1 space-y-2.5 text-sm">
+                            <LabeledSection label="課題" color="red">{project.problem}</LabeledSection>
+                            <LabeledSection label="施策" color="blue">{project.solution}</LabeledSection>
+                            <LabeledSection label="成果" color="green">{project.result}</LabeledSection>
+                          </div>
+                        )}
                         <div className="mb-3 flex flex-wrap gap-1.5">
                           {project.tags.map((tag, tagIdx) => (
                             <span
@@ -118,5 +133,21 @@ function LabeledSection({
       </span>
       {children}
     </div>
+  );
+}
+
+function ProjectDetailToggle({ detail }: { detail: ProjectDetail }) {
+  return (
+    <details className="rounded-lg border border-border bg-bg/60">
+      <summary className="cursor-pointer select-none rounded-lg px-3 py-2 text-sm font-semibold text-accent marker:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        詳しく
+      </summary>
+      <div className="space-y-2.5 border-t border-border px-3 py-3">
+        <p className="leading-relaxed text-muted">{detail.overview}</p>
+        <LabeledSection label="課題" color="red">{detail.problem}</LabeledSection>
+        <LabeledSection label="施策" color="blue">{detail.solution}</LabeledSection>
+        <LabeledSection label="成果" color="green">{detail.result}</LabeledSection>
+      </div>
+    </details>
   );
 }
