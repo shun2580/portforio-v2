@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Runs this product's checks: lint and build. "next build" also checks the types. There are no automated tests.
+# Runs this product's checks: lint, build and the page tests. "next build" also checks the types. The page tests
+# (tests/) read the HTML that the build wrote; their result is written as JUnit XML into test-results/, which
+# scripts/ci/check-test-count.sh counts.
 #
 #   scripts/ci/test.sh
 #
@@ -15,4 +17,8 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
 docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp --env NEXT_TELEMETRY_DISABLED=1 \
     --volume "$ROOT:/src" --workdir /src "$NODE_IMAGE" \
-    sh -euc 'npm ci; npm run lint; npm run build'
+    sh -euc 'npm ci; npm run lint; npm run build; mkdir -p test-results
+        node --test \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=junit --test-reporter-destination=test-results/node.xml \
+            "tests/**/*.test.mjs"'

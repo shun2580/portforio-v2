@@ -20,4 +20,4 @@ Part of this project is developed with AI agents (Claude Code with Claude models
 - The pull requests of those changes are reviewed by an AI reviewer working in a context separate from the author's.
 - Every file has a code owner (`.github/CODEOWNERS`): a pull request waits for the owner's approval before it is merged into `main`.
 - A merge into `main` is published to the live site.
-- There are no automated tests. CI runs lint and build, and the security checks.
+- CI runs lint, build and the page tests of `tests/` (every section is looked for in the page that the build writes), and the security checks.

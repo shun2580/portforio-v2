@@ -101,6 +101,6 @@ For each category, write where to look in this product and any extra rule. If a 
 
 ### Dependencies in this product
 
-CI audits `package-lock.json` (severity high and above) and scans JavaScript and TypeScript with Semgrep (the language rules, and of the React rules the security ones). There are no automated tests, no image and no comparison of the output before and after an upgrade: read the changelog.
+CI audits `package-lock.json` (severity high and above) and scans JavaScript and TypeScript with Semgrep (the language rules, and of the React rules the security ones). The only automated tests are the page tests of `tests/`: they read the HTML that the build writes, so how the page looks, what runs in the browser and whether the site starts are not tested. There is no image and no comparison of the output before and after an upgrade: read the changelog.
 
 A finding of the code scan passes only with an entry of `.github/code-scan-exceptions.json` or as a known debt of `.github/code-scan-debt.json`; both start empty, and a change that raises the limit of the debt or adds a finding to it is not accepted. CI does not cover the Node image named in `scripts/ci/test.sh` and `scripts/ci/audit-dependencies.sh`: no scan reads it and Dependabot does not update it.
